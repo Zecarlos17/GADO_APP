@@ -1,0 +1,37 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "gadoapp-e2528",
+          "appId": "1:43529971871:android:fedaee19c43cd99b2adaaa",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "gadoapp-e2528",
+          "configurations": {
+            "android": "1:43529971871:android:fedaee19c43cd99b2adaaa",
+            "ios": "1:43529971871:ios:09ef7a47ba20c3d42adaaa",
+            "macos": "1:43529971871:ios:09ef7a47ba20c3d42adaaa",
+            "web": "1:43529971871:web:3ba6f6a2faf4145c2adaaa",
+            "windows": "1:43529971871:web:f91a072e03de101a2adaaa"
+          }
+        }
+      }
+    }
+  },
+  "emulators": {
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8089
+    },
+    "ui": {
+      "enabled": false
+    }
+  }
+}

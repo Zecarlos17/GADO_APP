@@ -1,0 +1,21 @@
+00:00 +0: loading C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/concluir_cadastro_test.dart
+00:00 +0: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/concluir_cadastro_test.dart: Cadastro bem-sucedido grava após verificar perfil
+00:00 +1: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/concluir_cadastro_test.dart: Falha ao salvar encerra sessão e permite concluir em nova tentativa
+00:00 +2: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/concluir_cadastro_test.dart: Não sobrescreve perfil existente após reautenticação
+00:00 +3: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/concluir_cadastro_test.dart: Falha ao autenticar ou consultar não salva dados
+00:01 +4: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/preco_test.dart: Preço 8500,50 preserva os centavos
+00:01 +5: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/preco_test.dart: Preço 8500.50 preserva os centavos
+00:01 +6: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/preco_test.dart: Preço 8.500,50 preserva os centavos
+00:01 +7: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/preco_test.dart: Preço R$ 8.500,50 preserva os centavos
+00:01 +8: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/preco_test.dart: Milhares brasileiros e valores inteiros
+00:01 +9: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/preco_test.dart: Rejeita preço inválido: 
+00:01 +10: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/preco_test.dart: Rejeita preço inválido: -5
+00:01 +11: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/preco_test.dart: Rejeita preço inválido: 0
+00:01 +12: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/preco_test.dart: Rejeita preço inválido: NaN
+00:01 +13: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/preco_test.dart: Rejeita preço inválido: Infinity
+00:01 +14: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/preco_test.dart: Rejeita preço inválido: 1e5
+00:01 +15: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/preco_test.dart: Rejeita preço inválido: 12.34,56
+00:01 +16: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/preco_test.dart: Rejeita preço inválido: 8,500.50
+00:01 +17: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/preco_test.dart: Rejeita preço inválido: 1,234
+00:01 +18: C:/Users/jocazi/Documents/Codex/2026-11-16/que/work/correcao_GADO_APP/app_gado/test/preco_test.dart: Rejeita preço inválido: 1000000001
+00:01 +19: All tests passed!

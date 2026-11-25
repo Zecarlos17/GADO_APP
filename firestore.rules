@@ -1,0 +1,353 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Reconhece se a requisição tem uma conta autenticada.
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Compara a conta autenticada com o titular do documento.
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Impõe o tamanho permitido para o nome compartilhado.
+    function validName(data) {
+      return data.nomeCompleto is string
+        && data.nomeCompleto.size() >= 2
+        && data.nomeCompleto.size() <= 120;
+    }
+
+    // Valida campos, tipos e limites de um anúncio no servidor.
+    function validAnuncio(data) {
+      return data.keys().hasAll([
+          'titulo',
+          'categoria',
+          'raca',
+          'sexo',
+          'idade',
+          'peso',
+          'preco',
+          'localizacao',
+          'descricao',
+          'usuarioId',
+          'versaoSeguranca',
+          'ativo',
+          'criadoEm'
+        ])
+        && data.keys().hasOnly([
+          'titulo',
+          'categoria',
+          'raca',
+          'sexo',
+          'idade',
+          'peso',
+          'preco',
+          'localizacao',
+          'descricao',
+          'usuarioId',
+          'versaoSeguranca',
+          'ativo',
+          'criadoEm',
+          'atualizadoEm'
+        ])
+        && data.titulo is string
+        && data.titulo.size() > 0
+        && data.titulo.size() <= 120
+        && data.categoria is string
+        && data.categoria.size() <= 60
+        && data.raca is string
+        && data.raca.size() <= 100
+        && data.sexo is string
+        && data.sexo.size() <= 40
+        && data.idade is number
+        && data.idade >= 0
+        && data.idade <= 1000
+        && data.peso is number
+        && data.peso >= 0
+        && data.peso <= 100000
+        && data.preco is number
+        && data.preco > 0
+        && data.preco <= 1000000000
+        && data.localizacao is string
+        && data.localizacao.size() <= 200
+        && data.descricao is string
+        && data.descricao.size() <= 5000
+        && data.usuarioId is string
+        && data.versaoSeguranca == 1
+        && data.ativo is bool
+        && data.criadoEm is timestamp
+        && (!('atualizadoEm' in data) || data.atualizadoEm is timestamp);
+    }
+
+    // Exige exatamente comprador e vendedor distintos na conversa.
+    function validParticipantes(data) {
+      return data.participantes is list
+        && data.participantes.size() == 2
+        && data.compradorId is string
+        && data.vendedorId is string
+        && data.compradorId != data.vendedorId
+        && data.participantes.hasAll([data.compradorId, data.vendedorId])
+        && data.participantes.hasOnly([data.compradorId, data.vendedorId]);
+    }
+
+    // Valida a estrutura da conversa, mantendo compatibilidade com documentos antigos.
+    function validConversa(data) {
+      return data.keys().hasAll([
+          'participantes',
+          'compradorId',
+          'vendedorId',
+          'anuncioId',
+          'anuncioTitulo',
+          'ultimaMensagem',
+          'ultimaMensagemEm',
+          'criadoEm',
+          'atualizadoEm'
+        ])
+        && data.keys().hasOnly([
+          'participantes',
+          'compradorId',
+          'vendedorId',
+          'anuncioId',
+          'anuncioTitulo',
+          'ultimaMensagemId',
+          'ultimaMensagem',
+          'ultimaMensagemEm',
+          'criadoEm',
+          'atualizadoEm'
+        ])
+        && validParticipantes(data)
+        && data.anuncioId is string
+        && data.anuncioTitulo is string
+        && data.anuncioTitulo.size() <= 120
+        && data.ultimaMensagem is string
+        && data.ultimaMensagem.size() <= 2000
+        && (data.ultimaMensagemEm == null || data.ultimaMensagemEm is timestamp)
+        && data.criadoEm is timestamp
+        && data.atualizadoEm is timestamp;
+    }
+
+    // Perfil privado: somente o titular pode consultar e alterar os campos autorizados.
+    match /usuarios/{uid} {
+      allow get: if isSelf(uid);
+      allow list: if false;
+
+      allow create: if isSelf(uid)
+        && request.resource.data.keys().hasAll([
+          'nome',
+          'sobrenome',
+          'nomeCompleto',
+          'email',
+          'telefone',
+          'tipoConta',
+          'criadoEm'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'nome',
+          'sobrenome',
+          'nomeCompleto',
+          'email',
+          'telefone',
+          'tipoConta',
+          'criadoEm'
+        ])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() <= 80
+        && request.resource.data.sobrenome is string
+        && request.resource.data.sobrenome.size() <= 120
+        && validName(request.resource.data)
+        && request.resource.data.email is string
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.telefone is string
+        && request.resource.data.telefone.size() <= 40
+        && request.resource.data.tipoConta in ['vendedor', 'comprador']
+        && request.resource.data.criadoEm == request.time;
+
+      allow update: if isSelf(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['nomeCompleto', 'telefone', 'localizacao'])
+        && validName(request.resource.data)
+        && request.resource.data.telefone is string
+        && request.resource.data.telefone.size() <= 40
+        && request.resource.data.get('localizacao', '') is string
+        && request.resource.data.get('localizacao', '').size() <= 200;
+
+      allow delete: if false;
+    }
+
+    // Perfil público: expõe apenas o nome a contas autenticadas.
+    match /usuarios_publicos/{uid} {
+      allow get: if signedIn();
+      allow list: if false;
+
+      allow create: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['nomeCompleto'])
+        && request.resource.data.keys().hasAll(['nomeCompleto'])
+        && validName(request.resource.data);
+
+      allow update: if isSelf(uid)
+        && resource.data.keys().hasOnly(['nomeCompleto'])
+        && request.resource.data.keys().hasOnly(['nomeCompleto'])
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['nomeCompleto'])
+        && validName(request.resource.data);
+
+      allow delete: if false;
+    }
+
+    // Anúncios: consulta restrita a ofertas seguras/ativas ou ao próprio dono.
+    match /anuncios/{anuncioId} {
+      allow read: if signedIn() && ((
+          resource.data.get('ativo', false) == true
+          && resource.data.get('versaoSeguranca', 0) == 1
+        )
+        || (
+          resource.data.get('usuarioId', '') == request.auth.uid
+        ));
+
+      allow create: if signedIn()
+        && validAnuncio(request.resource.data)
+        && request.resource.data.usuarioId == request.auth.uid
+        && request.resource.data.ativo == true
+        && request.resource.data.criadoEm == request.time;
+
+      allow update: if signedIn()
+        && resource.data.usuarioId == request.auth.uid
+        && request.resource.data.usuarioId == resource.data.usuarioId
+        && request.resource.data.criadoEm == resource.data.criadoEm
+        && request.resource.data.ativo == resource.data.ativo
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly([
+            'titulo',
+            'raca',
+            'sexo',
+            'idade',
+            'peso',
+            'preco',
+            'localizacao',
+            'descricao',
+            'usuarioEmail',
+            'versaoSeguranca',
+            'atualizadoEm'
+          ])
+        && validAnuncio(request.resource.data)
+        && request.resource.data.atualizadoEm == request.time;
+
+      allow delete: if signedIn()
+        && resource.data.usuarioId == request.auth.uid;
+    }
+
+    // Conversas: leitura pelos participantes e criação com identificador canônico.
+    match /conversas/{conversaId} {
+      allow get: if signedIn()
+        && (!exists(/databases/$(database)/documents/conversas/$(conversaId))
+          || request.auth.uid in resource.data.participantes);
+
+      allow list: if signedIn()
+        && request.auth.uid in resource.data.participantes;
+
+      allow create: if signedIn()
+        && validConversa(request.resource.data)
+        && request.resource.data.compradorId == request.auth.uid
+        && conversaId == request.resource.data.anuncioId + '_'
+          + request.resource.data.compradorId + '_'
+          + request.resource.data.vendedorId
+        && request.resource.data.get('ultimaMensagemId', '') == ''
+        && request.resource.data.ultimaMensagem == ''
+        && request.resource.data.ultimaMensagemEm == null
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.atualizadoEm == request.time
+        && get(
+          /databases/$(database)/documents/anuncios/$(request.resource.data.anuncioId)
+        ).data.ativo == true
+        && get(
+          /databases/$(database)/documents/anuncios/$(request.resource.data.anuncioId)
+        ).data.usuarioId == request.resource.data.vendedorId
+        && get(
+          /databases/$(database)/documents/anuncios/$(request.resource.data.anuncioId)
+        ).data.versaoSeguranca == 1
+        && get(
+          /databases/$(database)/documents/anuncios/$(request.resource.data.anuncioId)
+        ).data.titulo == request.resource.data.anuncioTitulo;
+
+      // Confere o estado após o batch: a prévia deve apontar para uma mensagem nova e correspondente.
+      function previewMatchesNewMessage() {
+        let id = request.resource.data.ultimaMensagemId;
+        let path = /databases/$(database)/documents/conversas/$(conversaId)/mensagens/$(id);
+        let message = getAfter(path).data;
+        return id is string && id.size() > 0
+          && !exists(path)
+          && message.remetenteId == request.auth.uid
+          && message.texto == request.resource.data.ultimaMensagem
+          && message.criadoEm == request.time;
+      }
+
+      allow update: if signedIn()
+        && previewMatchesNewMessage()
+        && request.auth.uid in resource.data.participantes
+        && validConversa(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly([
+            'ultimaMensagemId',
+            'ultimaMensagem',
+            'ultimaMensagemEm',
+            'atualizadoEm'
+          ])
+        && request.resource.data.participantes == resource.data.participantes
+        && request.resource.data.compradorId == resource.data.compradorId
+        && request.resource.data.vendedorId == resource.data.vendedorId
+        && request.resource.data.anuncioId == resource.data.anuncioId
+        && request.resource.data.anuncioTitulo == resource.data.anuncioTitulo
+        && request.resource.data.criadoEm == resource.data.criadoEm
+        && request.resource.data.ultimaMensagemEm == request.time
+        && request.resource.data.atualizadoEm == request.time;
+
+      allow delete: if false;
+
+      // Mensagens: exige remetente autenticado, destinatário participante e atualização conjunta da prévia.
+      match /mensagens/{mensagemId} {
+        function conversa() {
+          return get(
+            /databases/$(database)/documents/conversas/$(conversaId)
+          ).data;
+        }
+
+        allow read: if signedIn()
+          && request.auth.uid in conversa().participantes;
+
+        allow create: if signedIn()
+          && request.resource.data.keys().hasAll([
+            'texto',
+            'remetenteId',
+            'destinatarioId',
+            'criadoEm'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'texto',
+            'remetenteId',
+            'destinatarioId',
+            'criadoEm'
+          ])
+          && request.auth.uid in conversa().participantes
+          && request.resource.data.remetenteId == request.auth.uid
+          && request.resource.data.destinatarioId is string
+          && request.resource.data.destinatarioId != request.auth.uid
+          && request.resource.data.destinatarioId in conversa().participantes
+          && request.resource.data.texto is string
+          && request.resource.data.texto.size() > 0
+          && request.resource.data.texto.size() <= 2000
+          && request.resource.data.criadoEm == request.time
+          && getAfter(/databases/$(database)/documents/conversas/$(conversaId)).data.ultimaMensagemId == mensagemId
+          && getAfter(/databases/$(database)/documents/conversas/$(conversaId)).data.ultimaMensagem == request.resource.data.texto;
+
+        allow update, delete: if false;
+      }
+    }
+
+    // Bloqueio padrão: qualquer caminho sem permissão explícita é negado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

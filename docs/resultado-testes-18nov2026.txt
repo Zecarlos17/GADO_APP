@@ -1,0 +1,50 @@
+
+> gadoapp-firestore-security-tests@1.0.0 test
+> node --test --test-isolation=none --test-concurrency=1 --test-timeout=30000 firestore.test.mjs
+
+✔ cadastro: grava perfil privado e nome público no mesmo batch (321.7236ms)
+✔ perfil: o dono lê os próprios dados privados (92.6835ms)
+✔ perfil: outra conta não lê telefone e e-mail privados (77.3136ms)
+✔ perfil: pessoa deslogada não lê dados privados (78.664ms)
+✔ perfil: enumeração de usuários privados é negada (93.9661ms)
+✔ perfil público: outra conta lê somente o nome (55.705ms)
+✔ perfil público: adicionar e-mail ao documento é negado (32.0654ms)
+✔ cadastro: campo extra admin é negado (50.273ms)
+✔ cadastro: criar perfil usando UID de outra conta é negado (35.5897ms)
+✔ perfil: dono atualiza seus campos previstos (84.3496ms)
+✔ perfil: outra conta não altera dados do dono (92.9396ms)
+✔ perfil: mesmo o dono não pode adicionar admin (58.7667ms)
+✔ anúncio: proprietário publica documento válido (61.2897ms)
+✔ anúncio: publicação deslogada é negada (59.6682ms)
+✔ anúncio: forjar proprietário diferente do usuário é negado (46.5688ms)
+✔ anúncio: reintroduzir e-mail privado na publicação é negado (31.7763ms)
+✔ feed: usuários logados consultam anúncios ativos com versão segura (68.1774ms)
+✔ feed: pessoa deslogada não lê anúncio nem consulta a coleção (77.2343ms)
+✔ feed: consulta sem restrições de visibilidade é negada (63.9667ms)
+✔ meus anúncios: consulta por UID do dono inclui anúncio inativo (78.3137ms)
+✔ anúncio: outra conta não altera nem exclui o documento (69.8571ms)
+✔ anúncio: dono não pode transferir a propriedade pelo cliente (57.3857ms)
+✔ anúncio: preço negativo é negado no servidor (80.1073ms)
+✔ legado: e-mail do anúncio antigo fica oculto de outra conta (140.3194ms)
+✔ legado: só dono migra anúncio removendo e-mail e marcando versão segura (124.7982ms)
+✔ chat: primeira abertura lê inexistente e cria conversa canônica (76.4788ms)
+✔ chat: ambos os participantes reabrem a conversa existente (97.2474ms)
+✔ chat: terceiro e deslogado não leem conversa ou mensagens (156.9192ms)
+✔ chat: consulta por participantes retorna somente a conversa da conta (111.551ms)
+✔ chat: criação com ID não canônico é negada (65.4934ms)
+✔ chat: mensagem inicial forjada na criação é negada (68.0395ms)
+✔ chat: comprador e vendedor enviam mensagens nos dois sentidos (152.9048ms)
+✔ chat: forjar remetente ou destinatário externo é negado (97.7682ms)
+✔ chat: terceiro não pode enviar mensagem na conversa alheia (57.6984ms)
+✔ chat: participante não pode inserir terceiro na conversa (61.3121ms)
+✔ chat: mensagem acima de 2000 caracteres é negada (54.1739ms)
+✔ chat: mensagens não podem ser editadas ou apagadas pelo cliente (93.1054ms)
+✔ chat: editar título do anúncio não impede mensagem em conversa existente (107.4154ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3797.839

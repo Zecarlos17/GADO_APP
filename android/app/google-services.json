@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "43529971871",
+    "project_id": "gadoapp-e2528",
+    "storage_bucket": "gadoapp-e2528.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:43529971871:android:fedaee19c43cd99b2adaaa",
+        "android_client_info": {
+          "package_name": "com.example.app_gado"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCYMAdoNEDQCPA6ElbjqyAujtvRDhE-DWU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
