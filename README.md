@@ -2,6 +2,42 @@
 
 Aplicativo Flutter para publicar e consultar anúncios de bovinos e iniciar conversas entre compradores e vendedores.
 
+## Como rodar o app
+
+Tenha o Git e o Flutter no `PATH`. O [pubspec.yaml](pubspec.yaml) exige Dart 3.13.2 ou uma versão compatível. Consulte o [guia de instalação do Flutter](https://docs.flutter.dev/install) se precisar configurar o SDK.
+
+Clone o repositório e instale as dependências na pasta que contém `pubspec.yaml`.
+
+```sh
+git clone https://github.com/Zecarlos17/GADO_APP.git
+cd GADO_APP
+flutter doctor
+flutter pub get
+```
+
+Se já tiver o projeto em uma pasta local, abra o terminal nessa pasta e comece pelo `flutter doctor`.
+
+### No Chrome
+
+Com o Chrome instalado, execute o comando abaixo. O Flutter abre a tela de login no navegador. Se o Chrome não for encontrado, confira se ele aparece em `flutter devices`. [Configuração do Flutter para web](https://docs.flutter.dev/platform-integration/web/setup)
+
+```sh
+flutter run -d chrome
+```
+
+### No Android
+
+Configure o Android SDK no Android Studio. Inicie um emulador pelo **Device Manager** ou conecte um celular com a depuração USB ativada. Execute `flutter devices` e substitua `ID_DO_DISPOSITIVO` pelo identificador mostrado na lista. [Configuração do Flutter para Android](https://docs.flutter.dev/platform-integration/android/setup)
+
+```sh
+flutter devices
+flutter run -d ID_DO_DISPOSITIVO
+```
+
+### Primeiro acesso
+
+Entre com uma conta de teste ou use **Criar conta** na tela de login. A execução normal usa a configuração do Firebase de demonstração incluída no repositório. Cadastro, login e consultas dependem de conexão com a internet. O emulador do Firestore descrito abaixo é usado pelos testes de regras.
+
 ## Como executar os testes
 
 Execute os comandos a partir da pasta raiz do projeto, onde estão os arquivos `pubspec.yaml` e `firebase.json`.
